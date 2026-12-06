@@ -62,11 +62,11 @@ jobs:
           build_id: ${{ needs.build_apk.outputs.build_id }}
           extensions: [apk]
       - name: Create GitHub release
-        run: node scripts/github-release.mjs
+        # COMMIT_SHA is the checked-out commit. `${{ github.sha }}` reached the script unexpanded,
+        # and a build's git_commit_hash can be null
+        run: COMMIT_SHA="$(git rev-parse HEAD)" node scripts/github-release.mjs
         env:
           APK_PATH: ${{ steps.apk.outputs.artifact_path }}
           APP_VERSION: ${{ needs.build_aab.outputs.app_version }}
           # The .aab's versionCode, matching the release on Google Play
           BUILD_NUMBER: ${{ needs.build_aab.outputs.app_build_version }}
-          # The commit that triggered this run; a build's git_commit_hash can be null
-          COMMIT_SHA: ${{ github.sha }}
